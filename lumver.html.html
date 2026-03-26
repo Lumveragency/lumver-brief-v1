@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMVER — The 0ms Infrastructure</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,opsz,wght@0,9..40,200;0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap');
+
+  :root {
+    --white: #FFFFFF;
+    --off-white: #F7F8FA;
+    --blue: #0057FF;
+    --blue-dim: rgba(0,87,255,0.08);
+    --blue-mid: rgba(0,87,255,0.18);
+    --black: #0A0A0A;
+    --grey-heavy: #1C1C1E;
+    --grey-mid: #6E6E73;
+    --grey-light: #C7C7CC;
+    --grey-rule: #E5E5EA;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--white);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── PAGE SHELL ─────────────────────────────────────────── */
+  .page {
+    min-height: 100vh;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 60px;
+    border-bottom: 1px solid var(--grey-rule);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .page-number {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    color: var(--grey-light);
+    text-transform: uppercase;
+    position: absolute;
+    top: 36px;
+    right: 60px;
+  }
+
+  /* ─── TYPOGRAPHY ─────────────────────────────────────────── */
+  .label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--blue);
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: clamp(38px, 6vw, 72px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: var(--black);
+    margin-bottom: 32px;
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    margin-bottom: 28px;
+    text-transform: lowercase;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-bottom: 14px;
+  }
+
+  p {
+    font-size: 16px;
+    line-height: 1.72;
+    color: var(--grey-heavy);
+    font-weight: 300;
+    max-width: 580px;
+  }
+
+  p + p { margin-top: 16px; }
+
+  strong { font-weight: 500; color: var(--black); }
+
+  /* ─── METRIC BLOCK ───────────────────────────────────────── */
+  .metric {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 2px solid var(--blue);
+    padding: 16px 24px;
+    margin-top: 44px;
+    background: var(--blue-dim);
+  }
+
+  .metric-value {
+    font-family: var(--mono);
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    color: var(--blue);
+    line-height: 1;
+  }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+  }
+
+  /* ─── RULE ───────────────────────────────────────────────── */
+  .rule {
+    width: 40px;
+    height: 1px;
+    background: var(--blue);
+    margin: 36px 0;
+  }
+
+  /* ─── COVER PAGE ─────────────────────────────────────────── */
+  #p1 {
+    min-height: 100vh;
+    justify-content: space-between;
+    padding-top: 100px;
+    padding-bottom: 80px;
+  }
+
+  .cover-top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  .cover-wordmark {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-bottom: 80px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .cover-wordmark::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 48px;
+    background: var(--blue);
+  }
+
+  .cover-title {
+    font-weight: 200;
+    font-size: clamp(44px, 7vw, 86px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    max-width: 740px;
+    margin-bottom: 0;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    color: var(--blue);
+  }
+
+  .cover-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-top: 1px solid var(--grey-rule);
+    padding-top: 28px;
+    margin-top: 80px;
+  }
+
+  .cover-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    line-height: 1.8;
+  }
+
+  .cover-url {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--blue);
+  }
+
+  /* ─── NODE DIAGRAM ───────────────────────────────────────── */
+  .node-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-top: 52px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .node-box {
+    border: 1px solid var(--grey-rule);
+    padding: 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .node-box:hover { border-color: var(--blue); }
+
+  .node-index {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .node-name {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--black);
+  }
+
+  .node-desc {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--grey-mid);
+    letter-spacing: 0.04em;
+  }
+
+  .node-arrow {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--blue);
+    padding: 0 4px;
+    opacity: 0.5;
+  }
+
+  /* ─── STACK TABLE ────────────────────────────────────────── */
+  .stack-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 44px;
+  }
+
+  .stack-table tr { border-bottom: 1px solid var(--grey-rule); }
+  .stack-table tr:last-child { border-bottom: none; }
+  .stack-table tr:hover td { background: var(--blue-dim); }
+
+  .stack-table td {
+    padding: 18px 0;
+    font-size: 14px;
+    vertical-align: top;
+    transition: background 0.15s;
+  }
+
+  .stack-table td:first-child {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--blue);
+    width: 140px;
+    text-transform: uppercase;
+  }
+
+  .stack-table td:nth-child(2) {
+    font-weight: 500;
+    color: var(--black);
+    width: 160px;
+  }
+
+  .stack-table td:last-child {
+    color: var(--grey-mid);
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  /* ─── FILTER QUESTIONS ───────────────────────────────────── */
+  .filter-list {
+    list-style: none;
+    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .filter-list li {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: start;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--grey-rule);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .filter-list li:last-child { border-bottom: none; }
+
+  .fq-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--blue);
+    padding-top: 2px;
+  }
+
+  .fq-text {
+    color: var(--black);
+    font-weight: 300;
+  }
+
+  .fq-badge {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+
+  .fq-badge.high { color: var(--blue); border-color: var(--blue); background: var(--blue-dim); }
+  .fq-badge.filter { color: var(--grey-mid); border-color: var(--grey-rule); }
+
+  /* ─── TRIAGE GRID ────────────────────────────────────────── */
+  .triage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--grey-rule);
+    margin-top: 44px;
+    border: 1px solid var(--grey-rule);
+  }
+
+  .triage-cell {
+    background: var(--white);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .triage-cell:hover { background: var(--blue-dim); }
+
+  .triage-tier {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .triage-tier.vip { color: var(--blue); }
+  .triage-tier.general { color: var(--grey-mid); }
+  .triage-tier.junk { color: var(--grey-light); }
+
+  .triage-title {
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--black);
+  }
+
+  .triage-desc {
+    font-size: 12px;
+    color: var(--grey-mid);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .triage-action {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--blue);
+    margin-top: 8px;
+  }
+
+  /* ─── CHECKLIST ──────────────────────────────────────────── */
+  .checklist {
+    list-style: none;
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--grey-rule);
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--grey-rule);
+    border-right: 1px solid var(--grey-rule);
+    font-size: 13px;
+    line-height: 1.6;
+    font-weight: 300;
+    color: var(--grey-heavy);
+    transition: background 0.15s;
+  }
+
+  .checklist li:hover { background: var(--blue-dim); }
+  .checklist li:nth-child(even) { border-right: none; }
+  .checklist li:nth-last-child(-n+2) { border-bottom: none; }
+
+  .check-num {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--blue);
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .check-box {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--grey-rule);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* ─── DECAY CHART (CSS) ──────────────────────────────────── */
+  .decay-chart {
+    margin-top: 52px;
+    height: 180px;
+    position: relative;
+    border-left: 1px solid var(--grey-rule);
+    border-bottom: 1px solid var(--grey-rule);
+  }
+
+  .decay-bar-wrap {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    gap: 0;
+  }
+
+  .decay-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    position: relative;
+  }
+
+  .decay-bar-fill {
+    width: 70%;
+    transition: height 0.5s ease;
+    position: relative;
+  }
+
+  .decay-bar-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--grey-mid);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .decay-bar-pct {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--blue);
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* ─── CTA PAGE ───────────────────────────────────────────── */
+  #p14 {
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  .cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 52px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--blue);
+    text-decoration: none;
+    border-bottom: 1px solid var(--blue);
+    padding-bottom: 4px;
+    transition: opacity 0.2s;
+  }
+
+  .cta-link:hover { opacity: 0.6; }
+
+  /* ─── GRAPH VISUAL (Psychology page) ────────────────────── */
+  .timeline-vis {
+    margin-top: 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .tl-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border-bottom: 1px solid var(--grey-rule);
+    padding: 14px 0;
+  }
+
+  .tl-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--blue);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .tl-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--grey-rule);
+    position: relative;
+    margin: 0 24px;
+  }
+
+  .tl-bar-fill {
+    height: 100%;
+    background: var(--blue);
+    position: absolute;
+    left: 0;
+    top: 0;
+    transition: width 0.6s ease;
+  }
+
+  .tl-note {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--grey-mid);
+    width: 200px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* ─── PRINT / PAGE BREAKS ────────────────────────────────── */
+  @media print {
+    .page { page-break-after: always; min-height: 100vh; }
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  @media (max-width: 640px) {
+    .page { padding: 60px 28px; }
+    .triage-grid { grid-template-columns: 1fr; }
+    .checklist { grid-template-columns: 1fr; }
+    .checklist li { border-right: none; }
+    .checklist li:nth-last-child(-n+2) { border-bottom: 1px solid var(--grey-rule); }
+    .checklist li:last-child { border-bottom: none; }
+    .cover-bottom { flex-direction: column; gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 01 — COVER
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p1">
+  <span class="page-number">01 / 14</span>
+
+  <div class="cover-top">
+    <div class="cover-wordmark">LUMVER — Neural Automation Infrastructure</div>
+
+    <h1 class="cover-title">
+      The <em>0ms</em><br>Infrastructure.<br>
+    </h1>
+    <p style="max-width:520px; margin-top:28px; font-size:15px; color:var(--grey-mid); font-weight:300;">
+      Eliminating Lead Decay via<br>Neural Architecture.
+    </p>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-meta">
+      v1.0 Technical Brief<br>
+      Published 2026<br>
+      LUMVER Automation Systems
+    </div>
+    <a href="https://lumver.ai" target="_blank" class="cover-url">lumver.ai</a>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 02 — THE THESIS
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p2">
+  <span class="page-number">02 / 14</span>
+  <span class="label">Section 01 — Thesis</span>
+
+  <h2>speed-to-lead<br>is the only metric.</h2>
+
+  <div class="rule"></div>
+
+  <p>In 2026, the buyer's attention window has collapsed to under 90 seconds. A lead is not a record in a CRM — it is an <strong>active signal</strong> with a hard expiry timestamp. Every second your system is idle is latency you cannot recover.</p>
+  <p>The businesses that win are not better at selling. They are faster at <strong>responding</strong>. Speed-to-lead is the single input variable that outweighs offer quality, pricing, and brand equity at the moment of first contact.</p>
+  <p>This document defines the architecture of a system that responds before a human can reach their keyboard. It is not a strategy. It is <strong>infrastructure</strong>.</p>
+
+  <!-- DESIGN NOTE: Place metric block bottom-left, generous white space above -->
+  <div class="metric">
+    <span class="metric-value">78x</span>
+    <span class="metric-label">higher conversion rate — responding in 60 sec vs. 30 min<br><span style="font-style:italic; opacity:0.7;">(simply means: reply faster, close far more deals)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 03 — THE DECAY CURVE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p3">
+  <span class="page-number">03 / 14</span>
+  <span class="label">Section 02 — Signal Decay Model</span>
+
+  <h2>the math of<br>silence.</h2>
+
+  <div class="rule"></div>
+
+  <p>Lead intent follows an <strong>exponential decay function</strong>. At T+0 (the moment of form submission), intent is at peak amplitude. By T+5 minutes, conversion probability has dropped by 400%. By T+30 minutes, the signal is effectively noise.</p>
+  <p>This is not psychology — it is <strong>competitive displacement</strong>. Within 5 minutes of submitting a form, 50% of buyers have already contacted a second provider. Your silence is their confirmation to keep searching.</p>
+  <p>The decay curve cannot be reversed. You cannot "warm up" a cold signal. The only viable engineering response is to <strong>eliminate the delay</strong> entirely.</p>
+
+  <!-- CSS Decay bar chart -->
+  <div class="decay-chart">
+    <div class="decay-bar-wrap">
+      <div class="decay-bar">
+        <div class="decay-bar-fill" style="height:95%;background:var(--blue);"><span class="decay-bar-pct">100%</span></div>
+        <div class="decay-bar-label">T+0s<br>Instant</div>
+      </div>
+      <div class="decay-bar">
+        <div class="decay-bar-fill" style="height:68%;background:var(--blue);opacity:0.75;"><span class="decay-bar-pct">68%</span></div>
+        <div class="decay-bar-label">T+60s<br>1 min</div>
+      </div>
+      <div class="decay-bar">
+        <div class="decay-bar-fill" style="height:38%;background:var(--blue);opacity:0.5;"><span class="decay-bar-pct">38%</span></div>
+        <div class="decay-bar-label">T+5m<br>5 min</div>
+      </div>
+      <div class="decay-bar">
+        <div class="decay-bar-fill" style="height:18%;background:var(--blue);opacity:0.3;"><span class="decay-bar-pct">18%</span></div>
+        <div class="decay-bar-label">T+30m<br>30 min</div>
+      </div>
+      <div class="decay-bar">
+        <div class="decay-bar-fill" style="height:7%;background:var(--grey-light);"><span class="decay-bar-pct" style="color:var(--grey-mid);">7%</span></div>
+        <div class="decay-bar-label">T+2h<br>2 hrs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="metric" style="margin-top:32px;">
+    <span class="metric-value">–400%</span>
+    <span class="metric-label">Conversion delta: T+0 vs T+5min<br><span style="font-style:italic; opacity:0.7;">(wait just 5 minutes — you're 4× less likely to close)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 04 — HUSTLE VS INFRASTRUCTURE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p4">
+  <span class="page-number">04 / 14</span>
+  <span class="label">Section 03 — Scaling Model</span>
+
+  <h2>headcount is a<br>linear solution.</h2>
+
+  <div class="rule"></div>
+
+  <p>Hiring a faster sales rep is a <strong>linear scaling</strong> decision. One hire covers one shift, one timezone, one call queue. Double your lead volume — double your headcount. The cost curve scales with the problem. That is not infrastructure. That is overhead.</p>
+  <p>Infrastructure scales on a <strong>fixed-cost curve</strong>. A node-based automation layer processes 1 lead and 10,000 leads with identical latency. There is no additional salary, no sick days, no "I'll follow up tomorrow." The system is always on, always at T+0.</p>
+  <p>The objective is not to replace your sales team. It is to ensure no lead ever reaches a human rep <strong>cold</strong>. By the time a human touches the lead, the system has already triaged, qualified, and initiated contact.</p>
+
+  <div class="metric">
+    <span class="metric-value">0</span>
+    <span class="metric-label">Additional headcount required to scale from 10 → 10,000 leads/mo<br><span style="font-style:italic; opacity:0.7;">(the system handles more leads without hiring more people)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 05 — NEURAL LAYER OVERVIEW
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p5">
+  <span class="page-number">05 / 14</span>
+  <span class="label">Section 04 — Architecture Overview</span>
+
+  <h2>the three-node<br>architecture.</h2>
+
+  <div class="rule"></div>
+
+  <p>The LUMVER infrastructure operates on a <strong>three-node pipeline</strong>. Each node has a single, defined function. Data flows asynchronously between nodes with no human intervention required between Capture and Delivery. The entire pipeline executes in under 3 seconds.</p>
+  <p>No node is optional. Removing any single node degrades the system from <strong>infrastructure to process</strong> — reintroducing latency, human error, and decay. The architecture is designed to be complete or not deployed.</p>
+
+  <!-- 3-Node Diagram -->
+  <div class="node-diagram">
+    <div class="node-box">
+      <span class="node-index">Node 01</span>
+      <span class="node-name">Capture</span>
+      <span class="node-desc">Inbound signal<br>filtration layer</span>
+    </div>
+    <div class="node-arrow">→</div>
+    <div class="node-box">
+      <span class="node-index">Node 02</span>
+      <span class="node-name">Brain</span>
+      <span class="node-desc">AI sentiment +<br>budget analysis</span>
+    </div>
+    <div class="node-arrow">→</div>
+    <div class="node-box">
+      <span class="node-index">Node 03</span>
+      <span class="node-name">Pulse</span>
+      <span class="node-desc">Direct alert<br>delivery system</span>
+    </div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-value">&lt;3s</span>
+    <span class="metric-label">Full pipeline execution: Capture → Brain → Pulse<br><span style="font-style:italic; opacity:0.7;">(the whole system processes a new lead in under 3 seconds)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 06 — THE STACK
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p6">
+  <span class="page-number">06 / 14</span>
+  <span class="label">Section 05 — Technology Stack</span>
+
+  <h2>the stack:<br>precision over<br>complexity.</h2>
+
+  <div class="rule"></div>
+
+  <p>Each tool in the stack was selected for a <strong>single reason</strong>: lowest latency for its function. No tool is included for features it doesn't use. The stack is minimal by design. Three components, zero redundancy.</p>
+
+  <table class="stack-table">
+    <tr>
+      <td>Capture Layer</td>
+      <td>Tally.so</td>
+      <td>Webhook-native form infrastructure. Zero-latency payload delivery. No middleware required. Structured JSON output on submission.</td>
+    </tr>
+    <tr>
+      <td>Processing Layer</td>
+      <td>OpenAI GPT-4o</td>
+      <td>Sub-3-second sentiment + budget inference. Structured output mode enabled for direct triage classification. No fine-tuning required.</td>
+    </tr>
+    <tr>
+      <td>Delivery Layer</td>
+      <td>Telegram Bot API</td>
+      <td>Push-notification architecture. Message delivery latency &lt;200ms. Bypasses email inbox saturation. Works on all devices natively.</td>
+    </tr>
+  </table>
+
+  <div class="metric">
+    <span class="metric-value">&lt;200ms</span>
+    <span class="metric-label">Telegram notification delivery latency after GPT-4o triage<br><span style="font-style:italic; opacity:0.7;">(you get the alert on your phone almost instantly)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 07 — NODE 1: CAPTURE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p7">
+  <span class="page-number">07 / 14</span>
+  <span class="label">Node 01 — Inbound Capture</span>
+
+  <h2>the capture<br>node.</h2>
+
+  <div class="rule"></div>
+
+  <p>The Capture Node is the <strong>first gate</strong> in the pipeline. Its function is not to collect leads — it is to filter them. A form that accepts every submission without qualification floods your triage layer with noise. The Capture Node is engineered to be selective at the point of input.</p>
+  <p>The form structure uses <strong>conditional logic</strong>: if a respondent's answers fall below defined intent thresholds, the submission is routed to the Junk queue before any AI processing is triggered. This prevents wasted GPT-4o calls and keeps the pipeline clean.</p>
+  <p>The Capture Node emits a <strong>structured webhook payload</strong> on every valid submission. That payload contains the raw answers, a timestamp, and a source identifier — the minimum viable data for Node 02 to operate without ambiguity.</p>
+
+  <div class="metric">
+    <span class="metric-value">~40%</span>
+    <span class="metric-label">Low-intent submissions auto-filtered before AI processing<br><span style="font-style:italic; opacity:0.7;">(the form automatically rejects time-wasters before they cost you anything)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 08 — FILTERING LOGIC
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p8">
+  <span class="page-number">08 / 14</span>
+  <span class="label">Node 01 — Filtration Protocol</span>
+
+  <h2>the filter<br>questions.</h2>
+
+  <div class="rule"></div>
+
+  <p>Each question in the Capture Node serves a <strong>data collection or disqualification function</strong> — never decoration. The sequence is ordered by elimination priority: budget first, then timeline, then specificity. A lead that fails the first gate does not see the second.</p>
+
+  <ul class="filter-list">
+    <li>
+      <span class="fq-num">Q1</span>
+      <span class="fq-text">What is your current monthly revenue? (Select range)</span>
+      <span class="fq-badge high">Budget Signal</span>
+    </li>
+    <li>
+      <span class="fq-num">Q2</span>
+      <span class="fq-text">What is your target investment range for this project?</span>
+      <span class="fq-badge high">Budget Gate</span>
+    </li>
+    <li>
+      <span class="fq-num">Q3</span>
+      <span class="fq-text">When do you need this system operational? (Timeline)</span>
+      <span class="fq-badge high">Urgency Signal</span>
+    </li>
+    <li>
+      <span class="fq-num">Q4</span>
+      <span class="fq-text">Describe the specific problem you are trying to solve in one sentence.</span>
+      <span class="fq-badge high">Intent Depth</span>
+    </li>
+    <li>
+      <span class="fq-num">Q5</span>
+      <span class="fq-text">Have you worked with an automation agency before?</span>
+      <span class="fq-badge filter">Context Flag</span>
+    </li>
+    <li>
+      <span class="fq-num">Q6</span>
+      <span class="fq-text">How did you find us? (Source attribution)</span>
+      <span class="fq-badge filter">Source Tag</span>
+    </li>
+  </ul>
+
+  <div class="metric">
+    <span class="metric-value">Q1+Q2</span>
+    <span class="metric-label">The two questions that filter 80% of low-budget submissions<br><span style="font-style:italic; opacity:0.7;">(just asking about budget upfront removes most time-wasters automatically)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 09 — NODE 2: THE BRAIN
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p9">
+  <span class="page-number">09 / 14</span>
+  <span class="label">Node 02 — AI Processing Layer</span>
+
+  <h2>the brain:<br>inference in<br>&lt;3 seconds.</h2>
+
+  <div class="rule"></div>
+
+  <p>Node 02 receives the Tally webhook payload and immediately dispatches it to the <strong>OpenAI GPT-4o API</strong> with a structured system prompt. The prompt instructs the model to perform three operations: sentiment classification, budget inference, and urgency scoring. Output is returned as strict JSON.</p>
+  <p>The model is not "asked" to evaluate the lead — it is given a <strong>deterministic schema</strong> to populate. There is no ambiguity in the output format. Every response contains a tier classification (VIP / General / Junk), a confidence score (0–100), and a one-line summary for the Telegram alert.</p>
+  <p>Total API round-trip latency for this operation, including webhook receipt and output parsing, is consistently under <strong>3 seconds</strong> under standard load conditions. No caching. No batch processing. Every lead is evaluated in real time.</p>
+
+  <div class="metric">
+    <span class="metric-value">3-field</span>
+    <span class="metric-label">Structured JSON output: Tier · Confidence Score · Alert Summary<br><span style="font-style:italic; opacity:0.7;">(AI reads the lead and outputs a simple label: VIP, General, or Junk)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 10 — AUTONOMOUS TRIAGE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p10">
+  <span class="page-number">10 / 14</span>
+  <span class="label">Node 02 — Triage Classification</span>
+
+  <h2>autonomous<br>triage.</h2>
+
+  <div class="rule"></div>
+
+  <p>The triage output from Node 02 determines <strong>routing, response speed, and notification priority</strong>. Classification happens before any human sees the lead. By the time a founder views the Telegram alert, the lead has already been sorted, scored, and labeled.</p>
+
+  <div class="triage-grid">
+    <div class="triage-cell">
+      <span class="triage-tier vip">Tier 01 — VIP</span>
+      <span class="triage-title">High-Intent Signal</span>
+      <span class="triage-desc">Budget confirmed above threshold. Urgency declared. Specific problem stated. Confidence score ≥ 80.</span>
+      <span class="triage-action">→ Immediate Telegram alert. Priority flag. Founder-direct.</span>
+    </div>
+    <div class="triage-cell">
+      <span class="triage-tier general">Tier 02 — General</span>
+      <span class="triage-title">Moderate Signal</span>
+      <span class="triage-desc">Budget within range but timeline vague. Problem statement generic. Confidence score 40–79.</span>
+      <span class="triage-action">→ Standard alert. Queued for follow-up sequence.</span>
+    </div>
+    <div class="triage-cell">
+      <span class="triage-tier junk">Tier 03 — Junk</span>
+      <span class="triage-title">Low-Intent Noise</span>
+      <span class="triage-desc">Budget below threshold or not provided. Vague or no problem description. Confidence score &lt; 40.</span>
+      <span class="triage-action">→ No alert sent. Logged to CRM only.</span>
+    </div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-value">100%</span>
+    <span class="metric-label">Of leads classified before a human reviews them<br><span style="font-style:italic; opacity:0.7;">(you only ever see leads that have already been sorted for you)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 11 — NODE 3: THE PULSE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p11">
+  <span class="page-number">11 / 14</span>
+  <span class="label">Node 03 — Delivery Infrastructure</span>
+
+  <h2>the pulse:<br>direct alerts,<br>zero inbox noise.</h2>
+
+  <div class="rule"></div>
+
+  <p>Email is a <strong>saturated channel</strong>. The average professional receives 121 emails per day. A lead notification delivered to email competes with invoices, newsletters, and Slack digests for the same cognitive bandwidth. Delivery latency in email averages 2–5 minutes. That is not acceptable at T+0.</p>
+  <p>Node 03 routes the triaged alert directly to a <strong>Telegram Bot channel</strong> via the Telegram Bot API. The message is formatted with the tier classification, confidence score, lead name, and one-line summary. The founder receives a push notification on their phone in under 200ms of the triage completing.</p>
+  <p>Telegram is not used as a chat tool here — it is used as a <strong>deterministic notification bus</strong>. One input, one output, zero rendering delay. The Pulse node has no fallback. If you need a fallback, the primary channel is already failing.</p>
+
+  <div class="metric">
+    <span class="metric-value">121</span>
+    <span class="metric-label">Average daily emails vs. 0 unread Telegram lead alerts<br><span style="font-style:italic; opacity:0.7;">(your lead lands on your phone like a text, not buried in your inbox)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 12 — THE GOLDEN MINUTE
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p12">
+  <span class="page-number">12 / 14</span>
+  <span class="label">Section 06 — Response Psychology</span>
+
+  <h2>the golden<br>minute.</h2>
+
+  <div class="rule"></div>
+
+  <p>A 60-second response does not just beat competitors on speed. It <strong>reframes the buyer's perception</strong> of your operational competence. When a prospect submits a form and receives a qualified, structured response in under 60 seconds, the implicit signal is: this business runs on infrastructure, not on luck.</p>
+  <p>That perception is a <strong>closing mechanism</strong>. Before a price has been discussed, before a proposal has been sent, the system has already demonstrated that you are faster, more organised, and more capable than any competitor who responded in 30 minutes. The sale begins at T+0.</p>
+
+  <!-- Timeline visual -->
+  <div class="timeline-vis">
+    <div class="tl-row">
+      <span class="tl-time">T + 0s</span>
+      <div class="tl-bar-wrap"><div class="tl-bar-fill" style="width:100%;"></div></div>
+      <span class="tl-note">Lead submits form</span>
+    </div>
+    <div class="tl-row">
+      <span class="tl-time">T + 3s</span>
+      <div class="tl-bar-wrap"><div class="tl-bar-fill" style="width:75%;"></div></div>
+      <span class="tl-note">AI triage complete</span>
+    </div>
+    <div class="tl-row">
+      <span class="tl-time">T + 4s</span>
+      <div class="tl-bar-wrap"><div class="tl-bar-fill" style="width:65%;"></div></div>
+      <span class="tl-note">Telegram alert delivered</span>
+    </div>
+    <div class="tl-row">
+      <span class="tl-time">T + 60s</span>
+      <div class="tl-bar-wrap"><div class="tl-bar-fill" style="width:38%;background:var(--blue);opacity:0.6;"></div></div>
+      <span class="tl-note">Human response sent ✓</span>
+    </div>
+    <div class="tl-row">
+      <span class="tl-time">T + 30m</span>
+      <div class="tl-bar-wrap"><div class="tl-bar-fill" style="width:8%;background:var(--grey-light);"></div></div>
+      <span class="tl-note" style="color:var(--grey-light);">Competitor responds</span>
+    </div>
+  </div>
+
+  <div class="metric">
+    <span class="metric-value">60s</span>
+    <span class="metric-label">Target human response window after Telegram alert<br><span style="font-style:italic; opacity:0.7;">(reply within 60 seconds — the deal is practically yours before it starts)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 13 — THE LUMVER AUDIT
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p13">
+  <span class="page-number">13 / 14</span>
+  <span class="label">Section 07 — System Health Protocol</span>
+
+  <h2>the lumver<br>audit: 10-point<br>system check.</h2>
+
+  <div class="rule"></div>
+
+  <p>Use this checklist to assess the current state of your inbound infrastructure. Each item represents a <strong>binary system state</strong>: the node is operational or it is not. Partial implementation is not a system — it is a process with gaps.</p>
+
+  <ul class="checklist">
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">01</span>
+      All inbound forms emit a structured webhook payload on submission.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">02</span>
+      Budget qualification question appears within the first 3 form fields.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">03</span>
+      Low-budget submissions are auto-routed before AI processing is triggered.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">04</span>
+      GPT-4o receives a structured system prompt with a defined JSON output schema.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">05</span>
+      Triage output classifies every lead into exactly one of three tiers.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">06</span>
+      VIP-tier leads trigger an immediate Telegram push notification.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">07</span>
+      Telegram alert includes tier, confidence score, and lead summary in one message.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">08</span>
+      Full pipeline latency (Capture → Pulse) is confirmed under 5 seconds.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">09</span>
+      Human response to VIP alerts occurs within 60 seconds of notification.
+    </li>
+    <li>
+      <div class="check-box"></div>
+      <span class="check-num">10</span>
+      System is monitored via uptime check — not discovered broken via missed lead.
+    </li>
+  </ul>
+
+  <div class="metric">
+    <span class="metric-value">10/10</span>
+    <span class="metric-label">Required score for a fully operational LUMVER pipeline<br><span style="font-style:italic; opacity:0.7;">(score yourself honestly — every unchecked box is a lead you're losing)</span></span>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     PAGE 14 — THE CTA
+══════════════════════════════════════════════════════════ -->
+<section class="page" id="p14">
+  <span class="page-number">14 / 14</span>
+
+  <span class="label">Initialize</span>
+
+  <h2>your infrastructure<br>is either running<br>or it isn't.</h2>
+
+  <div class="rule"></div>
+
+  <p style="max-width:480px;">There is no middle state. Every hour without a functioning triage pipeline is quantifiable lead decay. The audit takes 15 minutes. The build takes 72 hours. The latency after deployment is 0ms.</p>
+
+  <a href="https://tally.so/r/7RZ8V9" target="_blank" class="cta-link">
+    → Initialize your 15-minute System Audit — lumver.ai
+  </a>
+
+  <div style="margin-top:80px; padding-top:40px; border-top:1px solid var(--grey-rule); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="font-family:var(--mono); font-size:10px; letter-spacing:0.16em; color:var(--grey-light); text-transform:uppercase;">
+      LUMVER — Neural Automation Infrastructure · v1.0 · 2026
+    </div>
+    <div style="font-family:var(--mono); font-size:10px; letter-spacing:0.12em; color:var(--blue);">
+      <a href="https://lumver.ai" target="_blank" style="color:var(--blue); text-decoration:none;">lumver.ai</a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
